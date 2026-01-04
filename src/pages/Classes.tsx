@@ -62,11 +62,8 @@ const Classes: React.FC = () => {
   /* ================= OPEN / CREATE CLASS ================= */
 
   const openClass = async (cls: string) => {
-    // Always resolve from DB snapshot
-    let foundClass =
-      classes.find(c => c.name === cls) ?? null;
+    let foundClass = classes.find(c => c.name === cls);
 
-    // Auto-create if not exists
     if (!foundClass) {
       const payload = {
         name: cls,
@@ -74,8 +71,7 @@ const Classes: React.FC = () => {
       };
 
       const ref = await dbPush('classes', payload);
-
-      const classId = ref?.key ?? `${cls}-${Date.now()}`;
+      const classId = ref ?? `${cls}-${Date.now()}`;
 
       foundClass = {
         id: classId,
@@ -83,6 +79,11 @@ const Classes: React.FC = () => {
       };
 
       toast.success(`${cls} ready`);
+    }
+
+    if (!foundClass) {
+      toast.error('Failed to create class');
+      return;
     }
 
     setActiveClass(foundClass);
@@ -136,7 +137,6 @@ const Classes: React.FC = () => {
   return (
     <AdminLayout>
       <div className="flex gap-6 h-full">
-
         {/* LEFT – CLASS LIST */}
         <div className="w-60 bg-white rounded-xl p-4 border">
           <h2 className="font-semibold mb-3">Classes</h2>
@@ -146,13 +146,11 @@ const Classes: React.FC = () => {
               <button
                 key={cls}
                 onClick={() => openClass(cls)}
-                className={`w-full py-2 px-3 rounded-lg text-left transition
-                  ${
-                    activeClass?.name === cls
-                      ? 'bg-primary text-white'
-                      : 'hover:bg-secondary'
-                  }
-                `}
+                className={`w-full py-2 px-3 rounded-lg text-left transition ${
+                  activeClass?.name === cls
+                    ? 'bg-primary text-white'
+                    : 'hover:bg-secondary'
+                }`}
               >
                 {cls}
               </button>
@@ -162,7 +160,6 @@ const Classes: React.FC = () => {
 
         {/* RIGHT – CLASS DETAILS */}
         <div className="flex-1 bg-white rounded-xl p-6 border">
-
           {!activeClass ? (
             <div className="text-center text-muted-foreground mt-20">
               Select a class to manage sections
@@ -265,7 +262,7 @@ const Classes: React.FC = () => {
                   ))}
                 </select>
 
-                <button className="btn-primary flex items-center gap-2">
+                <button type="submit" className="btn-primary flex items-center gap-2">
                   <Plus size={16} />
                   Add
                 </button>
